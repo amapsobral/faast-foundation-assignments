@@ -2,12 +2,12 @@
 
 from argparse import ArgumentParser
 
-from .cleaning import clean_data
-from .loading import load_data
+from .cleaning import CleanerProcessor
+from .loading import LoaderProcessor
 from .saving import save_data
 from .region import Region
 
-DEFAULT_DATA_FILE_PATH = "life_expectancy/data/eu_life_expectancy_raw.tsv"
+
 DEFAULT_REGION = Region.PT
 
 
@@ -20,6 +20,12 @@ def main():
         help="Region to filter for",
         type=str,
     )
+    parser.add_argument(
+        "--format",
+        default="tsv",
+        help="File format of the life expectancy data",
+        type=str,
+    )
     args = parser.parse_args()
 
     try:
@@ -28,8 +34,8 @@ def main():
         choices = ", ".join(region.value for region in Region)
         parser.error(f"invalid region {args.region!r}; choose from: {choices}")
 
-    data = load_data(DEFAULT_DATA_FILE_PATH)
-    cleaned_data = clean_data(data, region=region)
+    data = LoaderProcessor(args.format).process()
+    cleaned_data = CleanerProcessor(args.format).process(data, region=region)
     save_data(
         cleaned_data,
         f"life_expectancy/data/{region.value.lower()}_life_expectancy.csv",

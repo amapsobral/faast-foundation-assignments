@@ -1,0 +1,6 @@
+[
+  {"unit": "YR", "sex": "F", "age": "Y65", "country": "PT", "year": 2020, "life_expectancy": 20.5, "flag": "e", "flag_detail": "estimated"},
+  {"unit": "YR", "sex": "F", "age": "Y65", "country": "PT", "year": 2021, "life_expectancy": 21.7, "flag": null, "flag_detail": null},
+  {"unit": "YR", "sex": "F", "age": "Y65", "country": "AT", "year": 2021, "life_expectancy": 21.2, "flag": "e", "flag_detail": "estimated"},
+  {"unit": "YR", "sex": "M", "age": "Y65", "country": "PT", "year": 2019, "life_expectancy": null, "flag": null, "flag_detail": null}
+]
