@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from life_expectancy import cleaning, main
+from life_expectancy import loading
 from life_expectancy.loading import DEFAULT_DATA_FILE_PATH_TSV, TSVDataLoader
 from life_expectancy.region import Region
 
@@ -46,6 +47,29 @@ def test_main(monkeypatch):
     assert saved["path"] == "life_expectancy/data/fr_life_expectancy.csv"
     assert saved["df"]["region"].tolist() == ["FR"]
     pd.testing.assert_frame_equal(cleaned_df, saved["df"])
+
+
+def test_main_json_pipeline(
+    monkeypatch,
+    tmp_path,
+    eu_life_expectancy_raw_json,
+    pt_life_expectancy_json_expected,
+):
+    """Load JSON, clean it, and verify the CSV written by the complete pipeline."""
+    source_path = tmp_path / "input.json"
+    eu_life_expectancy_raw_json.to_json(source_path)
+    output_dir = tmp_path / "life_expectancy" / "data"
+    output_dir.mkdir(parents=True)
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(loading, "DEFAULT_DATA_FILE_PATH_JSON", str(source_path))
+    monkeypatch.setattr("sys.argv", ["cleaning", "--format", "json"])
+
+    cleaned_df = main.main()
+    saved_df = pd.read_csv(output_dir / "pt_life_expectancy.csv")
+
+    pd.testing.assert_frame_equal(cleaned_df, pt_life_expectancy_json_expected)
+    pd.testing.assert_frame_equal(saved_df, pt_life_expectancy_json_expected)
 
 
 def test_main_rejects_invalid_region(monkeypatch, capsys):
